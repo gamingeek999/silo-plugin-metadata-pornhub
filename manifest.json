@@ -1,0 +1,40 @@
+{
+  "plugin_id": "local.pornhub",
+  "version": "0.1.0",
+  "checksum": "__CHECKSUM__",
+  "silo_api_version": "v1",
+  "presentation": {
+    "display_name": "Pornhub Metadata",
+    "summary": "Identifies Pornhub videos by ID or title.",
+    "description_markdown": "Title, date, length, categories, performers and picture from Pornhub's public API. Finds a video by the ID in the file name (`Name #6866d3b37ac7e - Title.mp4`), or by its title.",
+    "setup_markdown": "Turn it on in the library's movie provider chain, and turn TMDB, TVDB and other general providers off there: if one of them returns anything, Silo ignores this plugin's results.",
+    "source_url": "https://github.com/gamingeek999/silo-plugin-metadata-pornhub",
+    "publisher_name": "gamingeek999",
+    "publisher_url": "https://github.com/gamingeek999"
+  },
+  "supported_platforms": [
+    {
+      "os": "linux",
+      "arch": "amd64"
+    },
+    {
+      "os": "linux",
+      "arch": "arm64"
+    }
+  ],
+  "capabilities": [
+    {
+      "type": "metadata_provider.v1",
+      "id": "pornhub",
+      "display_name": "Pornhub Metadata",
+      "description": "Title, date, length, categories, performers and picture from Pornhub's public API. Finds a video by the ID in the file name (`Name #6866d3b37ac7e - Title.mp4`), or by its title.",
+      "metadata": {
+        "default_priority": {
+          "movie": 3
+        },
+        "default_enabled": false
+      }
+    }
+  ],
+  "global_config_schema": []
+}
