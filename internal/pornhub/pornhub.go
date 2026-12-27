@@ -70,6 +70,11 @@ func (c *Client) get(ctx context.Context, ref string) ([]Video, error) {
 	if ok && time.Now().Before(hit.until) {
 		return hit.videos, nil
 	}
+	return c.ask(ctx, ref)
+}
+
+// ask fetches ref even when it is cached.
+func (c *Client) ask(ctx context.Context, ref string) ([]Video, error) {
 	body, err := c.site.Do(ctx, http.MethodGet, ref, nil, nil)
 	if err != nil {
 		return nil, fmt.Errorf("pornhub: %w", err)
@@ -100,14 +105,31 @@ func (c *Client) get(ctx context.Context, ref string) ([]Video, error) {
 
 var IDRE = regexp.MustCompile(`^(ph)?[0-9a-f]{13}$`)
 
+// pictureTries limits how often ByID asks for a picture Silo can load.
+const pictureTries = 4
+
+// loadable reports whether Silo can load the video's picture. The API names one
+// of several picture hosts at random, and this one turns other sites away.
+func (v *Video) loadable() bool {
+	return !strings.Contains(v.Film().Poster, "://pix-cdn77.")
+}
+
 // ByID returns the video, or nil when it is gone.
 func (c *Client) ByID(ctx context.Context, id string) (*Video, error) {
 	if !IDRE.MatchString(id) {
 		return nil, nil
 	}
-	v, err := c.get(ctx, "/webmasters/video_by_id?thumbsize=large_hd&id="+url.QueryEscape(id))
+	ref := "/webmasters/video_by_id?thumbsize=large_hd&id=" + url.QueryEscape(id)
+	v, err := c.get(ctx, ref)
 	if err != nil || len(v) == 0 {
 		return nil, err
+	}
+	for i := 1; i < pictureTries && !v[0].loadable(); i++ {
+		again, err := c.ask(ctx, ref)
+		if err != nil || len(again) == 0 {
+			break // the rest of the answer is still good
+		}
+		v = again
 	}
 	return &v[0], nil
 }

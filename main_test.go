@@ -84,7 +84,7 @@ func TestIsPerformer(t *testing.T) {
 }
 
 func TestManifest(t *testing.T) {
-	if _, err := manifest.LoadWithChecksum(manifestJSON, "0.1.0"); err != nil {
+	if _, err := manifest.LoadWithChecksum(manifestJSON, "0.1.1"); err != nil {
 		t.Error(err)
 	}
 }
