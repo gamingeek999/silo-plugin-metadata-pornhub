@@ -1,0 +1,57 @@
+{
+  "plugins": [
+    {
+      "binaries": {
+        "linux/amd64": {
+          "checksum": "d781535cb5232d53cf4dbd88ca5d6fda812a3f16d45425afedeb43dd5051f804",
+          "url": "https://github.com/gamingeek999/silo-plugin-metadata-pornhub/releases/download/v0.1.0/silo-plugin-metadata-pornhub-linux-amd64"
+        },
+        "linux/arm64": {
+          "checksum": "f661b94940bf42c6a49c94547d6ff582fdc839e3f6203f8500855a4cc41f4f2e",
+          "url": "https://github.com/gamingeek999/silo-plugin-metadata-pornhub/releases/download/v0.1.0/silo-plugin-metadata-pornhub-linux-arm64"
+        }
+      },
+      "manifest": {
+        "capabilities": [
+          {
+            "description": "Title, date, length, categories, performers and picture from Pornhub's public API. Finds a video by the ID in the file name (`Name #6866d3b37ac7e - Title.mp4`), or by its title.",
+            "display_name": "Pornhub Metadata",
+            "id": "pornhub",
+            "metadata": {
+              "default_enabled": false,
+              "default_priority": {
+                "movie": 3
+              }
+            },
+            "type": "metadata_provider.v1"
+          }
+        ],
+        "global_config_schema": [],
+        "plugin_id": "local.pornhub",
+        "presentation": {
+          "description_markdown": "Title, date, length, categories, performers and picture from Pornhub's public API. Finds a video by the ID in the file name (`Name #6866d3b37ac7e - Title.mp4`), or by its title.",
+          "display_name": "Pornhub Metadata",
+          "publisher_name": "gamingeek999",
+          "publisher_url": "https://github.com/gamingeek999",
+          "setup_markdown": "Turn it on in the library's movie provider chain, and turn TMDB, TVDB and other general providers off there: if one of them returns anything, Silo ignores this plugin's results.",
+          "source_url": "https://github.com/gamingeek999/silo-plugin-metadata-pornhub",
+          "summary": "Identifies Pornhub videos by ID or title."
+        },
+        "silo_api_version": "v1",
+        "supported_platforms": [
+          {
+            "arch": "amd64",
+            "os": "linux"
+          },
+          {
+            "arch": "arm64",
+            "os": "linux"
+          }
+        ],
+        "version": "0.1.0"
+      },
+      "repo_url": "https://github.com/gamingeek999/silo-plugin-metadata-pornhub",
+      "tag": "v0.1.0"
+    }
+  ]
+}
