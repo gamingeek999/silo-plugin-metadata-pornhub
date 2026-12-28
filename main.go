@@ -54,7 +54,9 @@ func (b backend) Get(ctx context.Context, id, file string) (*provider.Film, erro
 	}
 	f := v.Film()
 	// The API does not say who uploaded a video; the file name often does.
-	if source := pornhub.FromPath(file).Source; file != "" && source != "" {
+	n := pornhub.FromPath(file)
+	f.Title = title(n, f.Title)
+	if source := n.Source; file != "" && source != "" {
 		if len(f.People) == 0 && isPerformer(source, path.Base(path.Dir(file))) {
 			pornhub.AddPerformer(f, source)
 		} else {
@@ -62,6 +64,16 @@ func (b backend) Get(ctx context.Context, id, file string) (*provider.Film, erro
 		}
 	}
 	return f, nil
+}
+
+// title keeps the file's own title when the listed one shares next to nothing
+// with it: videos are listed in their uploader's language but download under a
+// translated title.
+func title(n names.Name, listed string) string {
+	if len(names.Words(n.Title)) >= 3 && n.TitleSimilarity(listed) < 0.3 {
+		return n.Title
+	}
+	return listed
 }
 
 // isPerformer tells a performer's own channel from a studio's by the folder,

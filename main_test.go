@@ -81,6 +81,21 @@ func TestMetadata(t *testing.T) {
 	}
 }
 
+func TestTitle(t *testing.T) {
+	n := pornhub.FromPath("/v/Jane - A Long Walk Outside_Jane_1080p.mp4")
+	for listed, want := range map[string]string{
+		"Un largo paseo":               "A Long Walk Outside",
+		"A long walk outside! With me": "A long walk outside! With me",
+	} {
+		if got := title(n, listed); got != want {
+			t.Errorf("%q became %q", listed, got)
+		}
+	}
+	if got := title(pornhub.FromPath(""), "Un largo paseo"); got != "Un largo paseo" {
+		t.Error("no file, yet", got)
+	}
+}
+
 func TestIsPerformer(t *testing.T) {
 	if !isPerformer("Samplemodell", "Samplemodel") || !isPerformer("Janesample", "Jane Sample") || isPerformer("Sample Studio", "OnlyFans") {
 		t.Error("performer and studio channels confused")
@@ -88,7 +103,7 @@ func TestIsPerformer(t *testing.T) {
 }
 
 func TestManifest(t *testing.T) {
-	if _, err := manifest.LoadWithChecksum(manifestJSON, "0.1.2"); err != nil {
+	if _, err := manifest.LoadWithChecksum(manifestJSON, "0.1.3"); err != nil {
 		t.Error(err)
 	}
 }

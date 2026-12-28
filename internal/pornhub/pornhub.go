@@ -76,20 +76,26 @@ func (c *Client) get(ctx context.Context, ref string) ([]Video, error) {
 
 // ask fetches ref even when it is cached.
 func (c *Client) ask(ctx context.Context, ref string) ([]Video, error) {
-	body, err := c.site.Do(ctx, http.MethodGet, ref, nil, nil)
-	if err != nil {
-		return nil, fmt.Errorf("pornhub: %w", err)
-	}
 	var r struct {
 		Code    json.RawMessage `json:"code"`
 		Message string          `json:"message"`
 		Video   *Video          `json:"video"`
 		Videos  []Video         `json:"videos"`
 	}
-	if err := json.Unmarshal([]byte(body), &r); err != nil {
-		// Asked too often, the site answers with a page meant for a browser.
-		c.site.Pause("")
-		return nil, fmt.Errorf("pornhub sent something other than its API's JSON: %w", err)
+	for try := 0; ; try++ {
+		body, err := c.site.Do(ctx, http.MethodGet, ref, nil, nil)
+		if err != nil {
+			return nil, fmt.Errorf("pornhub: %w", err)
+		}
+		if err = json.Unmarshal([]byte(body), &r); err == nil {
+			break
+		}
+		// Some answers are a page meant for a browser instead, and more of them
+		// when asked too often.
+		if try > 0 {
+			c.site.Pause("")
+			return nil, fmt.Errorf("pornhub sent something other than its API's JSON: %w", err)
+		}
 	}
 	if code := strings.Trim(string(r.Code), `"`); code != "" && code != codeNoVideos && code != codeNoVideo {
 		return nil, fmt.Errorf("pornhub error %s: %s", code, r.Message)
@@ -268,8 +274,21 @@ func AddPerformer(f *provider.Film, name string) {
 	f.People = append(f.People, provider.Person{Name: name, Kind: "Actor"})
 }
 
+// "Title_Uploader_1080p", also with a tag or a copy's number after it.
+var downloadRE = regexp.MustCompile(`^(.+)_([^_]+)_\d{3,4}p(?:_\d+)?(?:\s*\[[^\]]*\])?$`)
+
 // FromPath takes a video file's name apart.
 func FromPath(file string) names.Name {
 	base := path.Base(file)
-	return names.Parse(strings.ReplaceAll(strings.TrimSuffix(base, path.Ext(base)), "_", " "))
+	base = strings.TrimSuffix(base, path.Ext(base))
+	m := downloadRE.FindStringSubmatch(base)
+	if m == nil {
+		return names.Parse(strings.ReplaceAll(base, "_", " "))
+	}
+	title, uploader := strings.ReplaceAll(m[1], "_", " "), m[2]
+	n := names.Parse(title)
+	if n.ID != "" || names.Squash(n.Source) == names.Squash(uploader) {
+		return n
+	}
+	return names.Name{Source: uploader, Title: title, PimpBunny: n.PimpBunny}
 }

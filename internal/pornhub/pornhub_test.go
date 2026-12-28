@@ -48,12 +48,25 @@ func TestBrowserPage(t *testing.T) {
 	}))
 	defer srv.Close()
 	c := New(srv.URL, 0)
-	for range 2 {
+	for range 3 {
 		if _, err := c.Search(context.Background(), "a title"); err == nil {
 			t.Error("a page is not an answer")
 		}
 	}
-	if asked != 1 {
+	if asked != 2 { // the second try is the last before the pause
 		t.Errorf("asked %d times instead of pausing", asked)
+	}
+}
+
+func TestFromPath(t *testing.T) {
+	for file, want := range map[string][2]string{
+		"/v/A Long Walk - Jane Sample_uploader_1080p.mp4":      {"uploader", "A Long Walk - Jane Sample"},
+		"/v/Jane - A Long Walk_Jane_1080p [1080p].mp4":         {"Jane", "A Long Walk"},
+		"/v/A Long Walk_Some Uploader_720p_2.mp4":              {"Some Uploader", "A Long Walk"},
+		"/v/Uploader #649b7f5a844cd - A Long_Walk [1080p].mp4": {"Uploader", "A Long Walk"},
+	} {
+		if n := FromPath(file); n.Source != want[0] || n.Title != want[1] {
+			t.Errorf("%s: %+v", file, n)
+		}
 	}
 }
