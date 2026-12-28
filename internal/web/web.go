@@ -62,6 +62,9 @@ func (s *Site) Pause(retryAfter string) {
 	}
 }
 
+// Reconnect makes the next request use a new connection.
+func (s *Site) Reconnect() { s.client.CloseIdleConnections() }
+
 func New(base string, gap time.Duration) *Site {
 	return &Site{UserAgent: Browser, DefaultPause: 2 * time.Minute, base: base, gap: gap, client: &http.Client{Timeout: 15 * time.Second}}
 }

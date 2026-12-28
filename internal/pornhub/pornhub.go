@@ -92,7 +92,9 @@ func (c *Client) ask(ctx context.Context, ref string) ([]Video, error) {
 		}
 		// Some answers are a page meant for a browser instead, and more of them
 		// when asked too often.
-		if try > 0 {
+		// It sticks to the connection.
+		c.site.Reconnect()
+		if try+1 == pageTries {
 			c.site.Pause("")
 			return nil, fmt.Errorf("pornhub sent something other than its API's JSON: %w", err)
 		}
@@ -113,6 +115,9 @@ func (c *Client) ask(ctx context.Context, ref string) ([]Video, error) {
 }
 
 var IDRE = regexp.MustCompile(`^(ph)?[0-9a-f]{13}$`)
+
+// pageTries limits how often a request is made that gets a page for browsers.
+const pageTries = 3
 
 // pictureTries limits how often ByID asks for a picture Silo can load.
 const pictureTries = 4

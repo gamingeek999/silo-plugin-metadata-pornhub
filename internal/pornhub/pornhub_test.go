@@ -41,9 +41,10 @@ func TestPictureHost(t *testing.T) {
 }
 
 func TestBrowserPage(t *testing.T) {
-	asked := 0
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	asked, from := 0, map[string]bool{}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		asked++
+		from[r.RemoteAddr] = true
 		fmt.Fprint(w, "<html><body>Loading</body></html>")
 	}))
 	defer srv.Close()
@@ -53,7 +54,10 @@ func TestBrowserPage(t *testing.T) {
 			t.Error("a page is not an answer")
 		}
 	}
-	if asked != 2 { // the second try is the last before the pause
+	if len(from) != pageTries {
+		t.Errorf("%d connections", len(from))
+	}
+	if asked != pageTries {
 		t.Errorf("asked %d times instead of pausing", asked)
 	}
 }
