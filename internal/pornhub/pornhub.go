@@ -39,6 +39,7 @@ type cached struct {
 func New(base string, gap time.Duration) *Client {
 	s := web.New(base, gap)
 	s.UserAgent = userAgent
+	s.DefaultPause = 30 * time.Second
 	return &Client{site: s, cache: map[string]cached{}}
 }
 
@@ -86,6 +87,8 @@ func (c *Client) ask(ctx context.Context, ref string) ([]Video, error) {
 		Videos  []Video         `json:"videos"`
 	}
 	if err := json.Unmarshal([]byte(body), &r); err != nil {
+		// Asked too often, the site answers with a page meant for a browser.
+		c.site.Pause("")
 		return nil, fmt.Errorf("pornhub sent something other than its API's JSON: %w", err)
 	}
 	if code := strings.Trim(string(r.Code), `"`); code != "" && code != codeNoVideos && code != codeNoVideo {
@@ -142,6 +145,15 @@ func (c *Client) Search(ctx context.Context, q string) ([]Video, error) {
 	return c.get(ctx, "/webmasters/search?thumbsize=large_hd&search="+url.QueryEscape(strings.Join(words, " ")))
 }
 
+// queries are the searches to try. An uploader's name at the end does no harm:
+// the search still puts the video first.
+func queries(n names.Name) []string {
+	if n.Full != "" {
+		return []string{n.Title, n.Full}
+	}
+	return []string{n.Title}
+}
+
 // Find returns the video a file name stands for, or nil when unsure, and other
 // search results.
 func (c *Client) Find(ctx context.Context, n names.Name) (*Video, []Video, error) {
@@ -153,14 +165,23 @@ func (c *Client) Find(ctx context.Context, n names.Name) (*Video, []Video, error
 		}
 		match = v
 	}
-	found, err := c.Search(ctx, n.Title)
-	if err != nil {
-		return nil, nil, err
-	}
-	for i := range found {
-		// The first is the most relevant; later ones are re-uploads.
-		if match == nil && n.SameTitle(found[i].Title) {
-			match = &found[i]
+	var found []Video
+	for _, q := range queries(n) {
+		more, err := c.Search(ctx, q)
+		if err != nil {
+			return nil, nil, err
+		}
+		for i := range more {
+			// The first is the most relevant; later ones are re-uploads.
+			if match == nil && n.SameTitle(more[i].Title) {
+				match = &more[i]
+			}
+		}
+		if found == nil || match != nil {
+			found = append(found, more...)
+		}
+		if match != nil {
+			break
 		}
 	}
 	others := 0

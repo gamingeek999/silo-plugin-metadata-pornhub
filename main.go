@@ -20,7 +20,7 @@ var version string // set at build time
 var manifestJSON []byte
 
 func main() {
-	b := backend{pornhub.New(pornhub.Base, 600*time.Millisecond)}
+	b := backend{pornhub.New(pornhub.Base, 2*time.Second)}
 	runtime.ServeManifestWithOptions(manifestJSON, version, runtime.CapabilityServers{
 		MetadataProvider: &provider.Server{ID: "pornhub", Backend: b},
 	})

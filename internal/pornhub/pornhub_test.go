@@ -39,3 +39,21 @@ func TestPictureHost(t *testing.T) {
 		}
 	}
 }
+
+func TestBrowserPage(t *testing.T) {
+	asked := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		asked++
+		fmt.Fprint(w, "<html><body>Loading</body></html>")
+	}))
+	defer srv.Close()
+	c := New(srv.URL, 0)
+	for range 2 {
+		if _, err := c.Search(context.Background(), "a title"); err == nil {
+			t.Error("a page is not an answer")
+		}
+	}
+	if asked != 1 {
+		t.Errorf("asked %d times instead of pausing", asked)
+	}
+}

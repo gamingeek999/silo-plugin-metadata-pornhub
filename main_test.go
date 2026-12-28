@@ -41,6 +41,10 @@ func TestSearch(t *testing.T) {
 		"Sample - A long day out in town":     "649b7f5a844cd", // by title
 		"Sample #6aac58a7b2f49 - Unknown One": "",              // deleted, no such title
 		"A Long Day Out In Town PimpBunny":    "",              // the other plugin's
+		// with the uploader's name at the end
+		"A Long Day Out In Town Some Uploader":          "649b7f5a844cd",
+		"Sample - A Long Day Out In Town Some Uploader": "649b7f5a844cd",
+		"A Long Day Out In Town Part 2":                 "",
 	} {
 		r, err := s.Search(context.Background(), &pluginv1.SearchMetadataRequest{Query: query, ItemType: "movie"})
 		if err != nil {
@@ -84,7 +88,7 @@ func TestIsPerformer(t *testing.T) {
 }
 
 func TestManifest(t *testing.T) {
-	if _, err := manifest.LoadWithChecksum(manifestJSON, "0.1.1"); err != nil {
+	if _, err := manifest.LoadWithChecksum(manifestJSON, "0.1.2"); err != nil {
 		t.Error(err)
 	}
 }
