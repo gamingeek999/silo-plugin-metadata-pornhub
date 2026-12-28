@@ -3,12 +3,12 @@
     {
       "binaries": {
         "linux/amd64": {
-          "checksum": "4606ce7328298ffc92e8ce3f48a408b8cc81c8915a75daa1b5946478d9ab8d22",
-          "url": "https://github.com/gamingeek999/silo-plugin-metadata-pornhub/releases/download/v0.1.1/silo-plugin-metadata-pornhub-linux-amd64"
+          "checksum": "e3260ad04d7386475a85f5dce9183d23c2cfb7be091e32cc3ae7f1e32111fb80",
+          "url": "https://github.com/gamingeek999/silo-plugin-metadata-pornhub/releases/download/v0.1.2/silo-plugin-metadata-pornhub-linux-amd64"
         },
         "linux/arm64": {
-          "checksum": "9a9643fdb3e244f91e40821d014a9c8a11bfbc67bc72c80afe696bacebe784ba",
-          "url": "https://github.com/gamingeek999/silo-plugin-metadata-pornhub/releases/download/v0.1.1/silo-plugin-metadata-pornhub-linux-arm64"
+          "checksum": "f84389971d10c8987a0427aa3eed7414b4d3b4db088b85d501c6b7a2b0440a62",
+          "url": "https://github.com/gamingeek999/silo-plugin-metadata-pornhub/releases/download/v0.1.2/silo-plugin-metadata-pornhub-linux-arm64"
         }
       },
       "manifest": {
@@ -48,10 +48,10 @@
             "os": "linux"
           }
         ],
-        "version": "0.1.1"
+        "version": "0.1.2"
       },
       "repo_url": "https://github.com/gamingeek999/silo-plugin-metadata-pornhub",
-      "tag": "v0.1.1"
+      "tag": "v0.1.2"
     }
   ]
 }
